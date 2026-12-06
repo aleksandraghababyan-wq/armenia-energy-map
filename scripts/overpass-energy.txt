@@ -1,0 +1,11 @@
+[out:json][timeout:180];
+area["ISO3166-1"="AM"][admin_level=2]->.a;
+(
+  nwr["power"="plant"](area.a);
+  nwr["power"="substation"](area.a);
+  way["power"="line"](area.a);
+  way["man_made"="pipeline"](area.a);
+  nwr["power"="generator"]["generator:source"~"wind|solar|hydro|nuclear|gas"]["generator:output:electricity"](area.a);
+  way["natural"="water"]["name:en"="Lake Sevan"];
+);
+out tags geom qt;

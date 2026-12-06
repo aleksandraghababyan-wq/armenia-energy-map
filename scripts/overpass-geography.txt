@@ -1,0 +1,11 @@
+[out:json][timeout:180];
+area["ISO3166-1"="AM"][admin_level=2]->.a;
+(
+  relation["boundary"="administrative"]["admin_level"="4"](area.a);
+  relation["ISO3166-1"="AM"]["admin_level"="2"];
+  way["waterway"="river"]["name"](area.a);
+  nwr["natural"="water"]["water"~"reservoir|lake"]["name"](area.a);
+  node["place"~"city|town"](area.a);
+  node["natural"="peak"]["name:en"~"^(Aragats|Mount Ararat|Ararat|Kaputjugh|Azhdahak|Arailer|Aragats North)"];
+);
+out tags geom qt;

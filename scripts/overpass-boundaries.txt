@@ -1,0 +1,8 @@
+[out:json][timeout:180];
+area["ISO3166-1"="AM"][admin_level=2]->.a;
+(
+  relation["ISO3166-1"="AM"]["admin_level"="2"];
+  relation["boundary"="administrative"]["admin_level"="4"](area.a);
+  relation["natural"="water"]["name"](area.a);
+);
+out body geom qt;

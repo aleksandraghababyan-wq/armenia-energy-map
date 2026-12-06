@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Հայաստանի էներգահամակարգը</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600&family=Noto+Serif+Armenian:wght@700&family=Noto+Serif:wght@700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a national energy atlas sheet, dense but calm, readable by engineers and the public
+   IDEA a printed Armenian atlas plate: shaded relief of the highlands in tuff and apricot, neutral grid, coloured generation, the tricolour as the sheet's edge
+   PICTURE the interactive relief map itself, plants sized by capacity, grid by voltage, cascades traced along their rivers
+   COLOUR tuff/apricot land, Sevan blue water, grey-to-black grid; sources: violet atom, vermilion gas, blue water, gold sun, teal wind
+   TYPE Noto Serif Armenian 700 for the title + Noto Sans Armenian with Onest for Cyrillic
+   LAYOUT title, finding and capacity bar across the top; map left, layers/details/list right; phone: title, map, panel */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#0f1317);--ink:light-dark(#1b1d21,#ebe7e1);--mut:light-dark(#6b655e,#a09a92);--rule:light-dark(#e3dcd2,#2a3038);--panel:light-dark(#fff,#161b21);--nb:light-dark(#ece8e2,#14181d);--veil:light-dark(rgba(246,243,238,.72),rgba(12,15,19,.66));--border:light-dark(#3d2f26,#e8dccd);--halo:light-dark(rgba(255,250,243,.9),rgba(15,19,23,.9));--water:light-dark(#8ec5e6,#2a6487);--wline:light-dark(#4f9ccc,#4b8fbd);--g500:light-dark(#1b1d21,#f0ece6);--g220:light-dark(#4d4842,#c4bdb3);--g110:light-dark(#8b8278,#8a8379);--g35:light-dark(#b9b0a4,#555b63);--pipe:light-dark(#c2185b,#ff5fa2);--nuclear:light-dark(#6a3fb5,#b997f5);--gas:light-dark(#e4572e,#ff7c55);--hydro:light-dark(#1360a8,#5eaef2);--solar:light-dark(#d39e00,#f5c842);--wind:light-dark(#178f7c,#4fd1b8);--sel:light-dark(#000,#fff);--red:#d90012;--blue:#0033a0;--apricot:#f2a800}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Armenian",Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.flag{height:9px;background:linear-gradient(var(--red) 0 33.4%,var(--blue) 0 66.7%,var(--apricot) 0)}
+.band{padding:clamp(20px,3vw,34px) max(3vw,16px)}
+header{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 40px;align-items:end;border-bottom:1px solid var(--rule)}
+h1{font:700 clamp(28px,3.4vw,44px)/1.1 "Noto Serif Armenian","Noto Serif",Georgia,serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0;max-width:64ch;color:var(--mut)}
+.lede b{color:var(--ink);font-weight:600;white-space:nowrap}
+.right{display:grid;gap:10px}
+.lang{justify-self:end;display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.lang button{font:500 15px "Noto Sans Armenian",Onest,sans-serif;min-width:64px;height:40px;padding:0 14px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mix{display:flex;height:22px;border-radius:3px;overflow:hidden}
+.mix span{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.keys span{white-space:nowrap}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;flex:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;border-bottom:1px solid var(--rule)}
+.mapwrap{position:relative;height:clamp(480px,78vh,900px);background:var(--nb);overflow:hidden;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;user-select:none}
+#map:active{cursor:grabbing}
+#map path{vector-effect:non-scaling-stroke}
+.tdark{display:none}
+:root[data-theme=dark] .tlight{display:none}:root[data-theme=dark] .tdark{display:inline}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tlight{display:none}:root:not([data-theme=light]) .tdark{display:inline}}
+.nbf{fill:var(--nb)}
+.veil{fill:var(--veil);fill-rule:evenodd}
+.nbl{fill:none;stroke:var(--g35);stroke-width:1}
+.armh{fill:none;stroke:var(--halo);stroke-width:6}
+.arm{fill:none;stroke:var(--border);stroke-width:1.8}
+.prov{fill:none;stroke:var(--border);stroke-opacity:.45;stroke-width:.9;stroke-dasharray:4 3}
+.lake{fill:var(--water);stroke:var(--wline);stroke-width:.6}
+.river{fill:none;stroke:var(--wline);stroke-linecap:round;stroke-linejoin:round}
+.l35{stroke:var(--g35);stroke-width:.8;fill:none}.l110{stroke:var(--g110);stroke-width:1.3;fill:none}.l220{stroke:var(--g220);stroke-width:2.1;fill:none}.l500{stroke:var(--g500);stroke-width:3.4;fill:none}
+.hit{stroke:transparent;stroke-width:10;fill:none;pointer-events:stroke}
+.pipe{stroke:var(--pipe);stroke-width:1.7;stroke-dasharray:6 3;fill:none}
+.casc{stroke:var(--hydro);stroke-width:2.6;stroke-dasharray:1 5;stroke-linecap:round;fill:none}
+.sol{fill:var(--solar)}
+.sub{fill:var(--panel);stroke:var(--ink)}
+.pl{stroke:var(--panel);cursor:pointer}
+.pl.on{stroke:var(--sel)}
+.peak{fill:var(--ink)}
+.p-nuclear{fill:var(--nuclear)}.p-gas{fill:var(--gas)}.p-hydro{fill:var(--hydro)}.p-solar{fill:var(--solar)}.p-wind{fill:var(--wind)}
+#map text{paint-order:stroke;stroke:var(--halo);stroke-linejoin:round;fill:var(--ink);pointer-events:none;font-family:"Noto Sans Armenian",Onest,sans-serif}
+#map .town{fill:var(--mut);font-weight:500}#map .town.big{fill:var(--ink);font-weight:600}
+#map .ctry{fill:var(--mut);font-weight:600;letter-spacing:.04em}
+#map .provl{fill:var(--border);fill-opacity:.62;font-style:italic}
+#map .water{fill:var(--wline);font-style:italic}
+#map .plab{font-weight:600}
+.off-nuclear .p-nuclear,.off-gas .p-gas,.off-hydro .p-hydro,.off-solar .p-solar,.off-wind .p-wind,.off-l500 .l500,.off-l220 .l220,.off-l110 .l110,.off-l35 .l35,.off-sub .sub,.off-pipe .pipe,.off-sol .sol,.off-casc .casc,.off-rel .relief{display:none}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.zoom button{font:500 20px/1 Onest,sans-serif;width:44px;height:44px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.zoom button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hydro);outline-offset:2px}
+.scale{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--ink);background:var(--halo);padding:4px 8px;border-radius:4px}
+.scale i{display:block;height:5px;border:1.5px solid var(--ink);border-top:0;margin-top:2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:6px 10px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .12s}
+.status{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:20px}
+aside{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;height:clamp(480px,78vh,900px)}
+.sec{padding:14px 18px;border-bottom:1px solid var(--rule)}
+h2{font-size:15px;font-weight:600;margin:0 0 6px}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 10px}
+h3{font-size:13px;font-weight:500;color:var(--mut);margin:8px 0 0}
+h3:first-child{margin-top:0}
+.layers label{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px;line-height:1.2;cursor:pointer}
+.layers input{width:18px;height:18px;margin:0;accent-color:var(--ink);flex:none}
+.layers small{color:var(--mut);margin-left:auto;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:18px;height:0;border-top:3px solid;flex:none}
+#info{min-height:118px}
+#info .t{font-weight:600;font-size:18px;line-height:1.3;margin:0 0 4px}
+#info .m{color:var(--mut);font-size:14px;margin:0 0 8px}
+#info p{margin:0 0 6px;font-size:15px}
+#info .ap{font-size:13px;color:var(--mut)}
+.list{flex:1;overflow:auto;padding:12px 18px 16px}
+#q{width:100%;font:16px "Noto Sans Armenian",Onest,sans-serif;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.list ol{list-style:none;margin:0;padding:0}
+.list li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:15px;line-height:1.3}
+.list li button:hover,.list li button:focus-visible{background:var(--bg)}
+.list li em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.empty{color:var(--mut);font-size:14px;padding:6px}
+footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;font-size:15px;color:var(--mut)}
+footer h2{color:var(--ink)}
+footer ul{margin:0 0 8px;padding-left:18px}footer li{margin-bottom:4px}
+footer a{color:inherit}
+@media(max-width:900px){header,footer{grid-template-columns:1fr}.lang{justify-self:start;order:-1}.app{grid-template-columns:1fr}.mapwrap{height:min(64svh,580px);min-height:380px}aside{height:auto;border-left:0;border-top:1px solid var(--rule)}.list{max-height:440px}}
+
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="flag" aria-hidden="true"></div>
+<header class="band">
+  <div>
+    <h1 data-t="title">Հայաստանի էներգահամակարգը</h1>
+    <p class="lede" id="lede">Էլեկտրակայաններ, էլեկտրահաղորդման գծեր, ենթակայաններ և գազատարներ՝ OpenStreetMap-ի տվյալներով։</p>
+  </div>
+  <div class="right">
+    <div class="lang" role="group" aria-label="Լեզու / Язык"><button id="l-hy" data-l="hy" aria-pressed="true">Հայերեն</button><button id="l-ru" data-l="ru" aria-pressed="false">Русский</button></div>
+    <div class="mix" id="mix" aria-hidden="true"></div>
+    <div class="keys" id="keys"></div>
+  </div>
+</header>
+<main class="app">
+  <div class="mapwrap" id="wrap">
+    <svg id="map" role="img"></svg>
+    <div class="status" id="status">Քարտեզի տվյալները բեռնվում են…</div>
+    <div class="zoom"><button id="zin">+</button><button id="zout">−</button><button id="zreset">⤢</button></div>
+    <div class="scale" id="scale"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside>
+    <div class="sec"><h2 data-t="layers"></h2><div class="layers" id="layers"></div></div>
+    <div class="sec" id="info"></div>
+    <div class="list"><input id="q" type="search" autocomplete="off"><ol id="list"></ol></div>
+  </aside>
+</main>
+<footer class="band">
+  <div><h2 data-t="projH"></h2><ul id="proj"></ul><p data-t="projNote"></p></div>
+  <div><h2 data-t="srcH"></h2><p id="src"></p></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const T={
+hy:{title:'Հայաստանի էներգահամակարգը',layers:'Շերտեր',hint:'Սեղմեք կայանի վրա քարտեզում կամ ցուցակում՝ մանրամասները տեսնելու համար։',search:'Կայանի որոնում',none:'Ոչինչ չի գտնվել',loading:'Քարտեզի տվյալները բեռնվում են…',kb:'ԿԲ',fail:'Չհաջողվեց բեռնել քարտեզի տվյալները։ Թարմացրեք էջը։',zin:'Մոտեցնել',zout:'Հեռացնել',zreset:'Ցույց տալ ամբողջ երկիրը',aria:'Հայաստանի էներգետիկ ենթակառուցվածքների ինտերակտիվ քարտեզ',
+ src:{nuclear:'ԱԷԿ',gas:'ՋԷԿ (գազ)',hydro:'ՀԷԿ',solar:'Արևային',wind:'Հողմային'},
+ gPl:'Կայաններ',gNet:'Ցանց',gBg:'Այլ',l500:'ԷՀԳ 330–500 կՎ',l220:'ԷՀԳ 220 կՎ',l110:'ԷՀԳ 110 կՎ',l35:'ԷՀԳ 35 կՎ',sub:'Ենթակայաններ',pipe:'Գազատարներ',casc:'ՀԷԿ-երի կասկադներ',sol:'Արև (խտություն)',rel:'Ռելիեֆ',
+ mw:'ՄՎտ',kv:'կՎ',km:'կմ',m:'մ',line:'ԷՀԳ',gasl:'Գազատար',under:'ստորգետնյա',subst:'Ենթակայան',noname:'Անանուն',nocap:'հզորությունը նշված չէ',since:y=>y+' թ.-ից',oper:'Օպերատոր',approx:'≈ Տեղադրությունը մոտավոր է։',coord:(la,lo)=>`${la}° հս. լ., ${lo}° արլ. ե.`,
+ casc_sh:'Սևան-Հրազդան կասկադ',casc_vo:'Որոտանի կասկադ',
+ lede:(g,all,nuc,n,hy)=>`Գազն ունի ամենամեծ հզորությունը՝ քարտեզի կայանների <b>${all}</b>-ից <b>${g}%</b>։ Մեծամորի ԱԷԿ-ը <b>${nuc}</b> է, իսկ <b>${n} ՀԷԿ</b>-երը՝ <b>${hy}</b>, հիմնականում Հրազդան և Որոտան գետերի կասկադներում։ Քարտեզը կարելի է տեղաշարժել և մեծացնել, իսկ օբյեկտների վրա՝ սեղմել։`,
+ projH:'Կառուցվում և նախատեսվում է',projNote:'Նախագծերի կարգավիճակը տրված է վերջին հայտնի տվյալներով և կարող էր փոխվել։',
+ proj:['«Այգ-1» 200 ՄՎտ արևային կայան (Masdar) Արագածոտնի մարզում՝ երկրի ամենամեծ արևային նախագիծը։','Իրան–Հայաստան 400 կՎ ԷՀԳ, որը կմեծացնի էլեկտրաէներգիայի փոխհոսքերը Իրանի հետ։','Հայաստան–Վրաստան 400 կՎ ԷՀԳ՝ հաստատուն հոսանքի ենթակայանով, էներգահամակարգերը կապելու համար։','Մեղրու ՀԷԿ Արաքս գետի վրա՝ Իրանի հետ համատեղ նախագիծ։'],
+ srcH:'Աղբյուրների մասին',
+ srcP:'Օբյեկտները և հզորությունները՝ <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-ի մասնակիցներ</a> (ODbL), արտահանում՝ 2026 թ. դեկտեմբերի 6։ Ռելիեֆը՝ Mapzen Terrain Tiles (AWS Open Data), սահմանները՝ OpenStreetMap և Natural Earth։ Շատ փոքր ՀԷԿ-երի և արևային կայանների հզորությունը OSM-ում նշված չէ, ուստի գումարները նվազեցված են։ ≈ նշանով կետերը տեղադրված են մոտավոր, կայանների նկարագրությունները կազմված են բաց աղբյուրներից։ «Արև» շերտը ցույց է տալիս OSM-ում նշված արևային կայանքների խտությունը՝ ներառյալ տանիքներինը։'},
+ru:{title:'Энергосистема Армении',layers:'Слои',hint:'Нажмите на станцию на карте или в списке, чтобы увидеть подробности.',search:'Поиск станции',none:'Ничего не найдено',loading:'Загружаю данные карты…',kb:'КБ',fail:'Не удалось загрузить данные карты. Обновите страницу.',zin:'Приблизить',zout:'Отдалить',zreset:'Показать всю страну',aria:'Интерактивная карта энергетической инфраструктуры Армении',
+ src:{nuclear:'АЭС',gas:'Тепловые (газ)',hydro:'ГЭС',solar:'Солнечные',wind:'Ветровые'},
+ gPl:'Станции',gNet:'Сеть',gBg:'Другое',l500:'ЛЭП 330–500 кВ',l220:'ЛЭП 220 кВ',l110:'ЛЭП 110 кВ',l35:'ЛЭП 35 кВ',sub:'Подстанции',pipe:'Газопроводы',casc:'Каскады ГЭС',sol:'Солнце (плотность)',rel:'Рельеф',
+ mw:'МВт',kv:'кВ',km:'км',m:'м',line:'ЛЭП',gasl:'Газопровод',under:'подземный',subst:'Подстанция',noname:'Без названия',nocap:'мощность не указана',since:y=>'с '+y+' г.',oper:'Оператор',approx:'≈ Расположение показано приблизительно.',coord:(la,lo)=>`${la}° с. ш., ${lo}° в. д.`,
+ casc_sh:'Севано-Разданский каскад',casc_vo:'Воротанский каскад',
+ lede:(g,all,nuc,n,hy)=>`Больше всего мощности у газа: <b>${g}%</b> из <b>${all}</b> станций на карте. АЭС в Мецаморе даёт <b>${nuc}</b>, а <b>${n} ГЭС</b> — <b>${hy}</b>, в основном на каскадах рек Раздан и Воротан. Карту можно двигать и приближать, а по объектам — нажимать.`,
+ projH:'Строится и планируется',projNote:'Статус проектов дан по последним известным данным и мог измениться.',
+ proj:['СЭС «Айг-1» на 200 МВт (Masdar) в Арагацотнской области, крупнейший солнечный проект страны.','ЛЭП 400 кВ Иран — Армения, которая увеличит перетоки электроэнергии с Ираном.','ЛЭП 400 кВ Армения — Грузия с подстанцией постоянного тока для связи энергосистем.','Мегринская ГЭС на Араксе, совместный проект с Ираном.'],
+ srcH:'Об источниках',
+ srcP:'Объекты и мощности: <a href="https://www.openstreetmap.org/copyright">© участники OpenStreetMap</a> (ODbL), выгрузка 6 декабря 2026 года. Рельеф: Mapzen Terrain Tiles (AWS Open Data), границы: OpenStreetMap и Natural Earth. У многих малых ГЭС и СЭС мощность в OSM не указана, поэтому суммы занижены. Точки со знаком ≈ нанесены приблизительно, описания станций составлены по открытым источникам. Слой «Солнце» показывает плотность отмеченных в OSM солнечных установок, включая установки на крышах.'}};
+const ORDER=['gas','nuclear','hydro','solar','wind'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='hy';try{const s=localStorage.getItem('am-lang');if(s==='ru'||s==='hy')L=s}catch(e){}
+const t=k=>T[L][k];
+const num=v=>(v>=10?Math.round(v):Math.round(v*10)/10).toLocaleString('ru-RU');
+const fmt=v=>v==null?'':num(v)+' '+t('mw');
+const nm=p=>p[L]||p[L==='hy'?'ru':'hy']||p.en||'';
+const svg=d3.select('#map'),wrap=document.getElementById('wrap'),tip=document.getElementById('tip'),statusEl=document.getElementById('status');
+const off=new Set(['l35']);
+let D,proj,zoom,k=1,sel=null,root,raf=0;
+
+function texts(){
+  document.documentElement.lang=L;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  document.getElementById('q').placeholder=t('search');document.getElementById('q').setAttribute('aria-label',t('search'));
+  [['zin','zin'],['zout','zout'],['zreset','zreset']].forEach(([id,k])=>document.getElementById(id).setAttribute('aria-label',t(k)));
+  document.getElementById('map').setAttribute('aria-label',t('aria'));
+  document.getElementById('proj').innerHTML=t('proj').map(s=>`<li>${esc(s)}</li>`).join('');
+  document.getElementById('src').innerHTML=t('srcP');
+  if(statusEl.isConnected)statusEl.textContent=t('loading');
+}
+function header(){
+  const tot={};ORDER.forEach(s=>tot[s]=0);D.plants.forEach(p=>{if(p.mw)tot[p.s]+=p.mw});
+  const all=ORDER.reduce((a,s)=>a+tot[s],0),S=t('src');
+  document.getElementById('mix').innerHTML=ORDER.map(s=>`<span style="width:${tot[s]/all*100}%;background:var(--${s})"></span>`).join('');
+  document.getElementById('keys').innerHTML=ORDER.map(s=>`<span><span class="dot" style="background:var(--${s})"></span>${S[s]} <b>${fmt(tot[s])}</b></span>`).join('');
+  document.getElementById('lede').innerHTML=t('lede')(Math.round(tot.gas/all*100),fmt(all),fmt(tot.nuclear),D.plants.filter(p=>p.s==='hydro').length,fmt(tot.hydro));
+}
+function layersUI(){
+  const S=t('src'),c=f=>D.lines.filter(f).length;
+  const defs=[...ORDER.map(s=>({id:s,label:S[s],sw:`<span class="dot" style="background:var(--${s})"></span>`,n:D.plants.filter(p=>p.s===s).length})),
+    {id:'l500',sw:'<span class="sw" style="border-color:var(--g500)"></span>',n:c(l=>l.kv===500)},
+    {id:'l220',sw:'<span class="sw" style="border-color:var(--g220)"></span>',n:c(l=>l.kv===220)},
+    {id:'l110',sw:'<span class="sw" style="border-color:var(--g110)"></span>',n:c(l=>l.kv===110)},
+    {id:'l35',sw:'<span class="sw" style="border-color:var(--g35)"></span>',n:c(l=>l.kv===35)},
+    {id:'sub',sw:'<span class="sw" style="width:10px;height:10px;border:1.5px solid var(--ink)"></span>',n:D.subs.length},
+    {id:'pipe',sw:'<span class="sw" style="border-top:3px dashed var(--pipe)"></span>',n:D.gas.length},
+    {id:'casc',sw:'<span class="sw" style="border-top:3px dotted var(--hydro)"></span>',n:D.casc.length},
+    {id:'sol',sw:'<span class="sw" style="width:10px;height:10px;background:var(--solar)"></span>',n:D.solar.reduce((a,c)=>a+c[2],0)},
+    {id:'rel',sw:'<span class="sw" style="width:14px;height:10px;background:linear-gradient(135deg,#f0e3c6,#b49a7c)"></span>',n:''}];
+  const row=l=>`<label><input type="checkbox" id="ly-${l.id}" data-id="${l.id}" ${off.has(l.id)?'':'checked'}>${l.sw}<span>${esc(l.label||t(l.id))}</span></label>`;
+  const grp=(h,ids)=>`<h3>${esc(t(h))}</h3><div class="lg">${defs.filter(l=>ids.includes(l.id)).map(row).join('')}</div>`;
+  document.getElementById('layers').innerHTML=grp('gPl',ORDER)+grp('gNet',['l500','l220','l110','l35','sub','pipe'])+grp('gBg',['casc','sol','rel']);
+}
+document.getElementById('layers').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?off.delete(id):off.add(id);applyOff()});
+function applyOff(){const el=document.getElementById('map');[...el.classList].filter(c=>c.startsWith('off-')).forEach(c=>el.classList.remove(c));off.forEach(id=>el.classList.add('off-'+id));placeLabels()}
+
+const r0=p=>p.mw?3.4+Math.sqrt(p.mw)*.5:3.4;
+const P=c=>proj(c).map(v=>v.toFixed(1)).join(',');
+const pathOf=pts=>'M'+pts.map(P).join('L');
+const rings=rs=>rs.map(r=>pathOf(r)+'Z').join('');
+
+function draw(){
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  svg.selectAll('*').remove();
+  const arm=D.countries.find(c=>c.id==='ARM');
+  proj=d3.geoMercator().fitExtent([[24,24],[W-24,H-24]],{type:'MultiPoint',coordinates:arm.rings.flat()});
+  root=svg.append('g');
+  const g=c=>root.append('g').attr('class',c||null);
+  const base=g();
+  base.append('rect').attr('class','nbf').attr('x',-W).attr('y',-H).attr('width',W*3).attr('height',H*3);
+  const rb=D.relief,a=proj([rb.w,rb.n]),b=proj([rb.e,rb.s]);
+  const rel=g('relief');
+  ['light','dark'].forEach(m=>rel.append('image').attr('class','t'+m).attr('href',`terrain-${m}.jpg`).attr('x',a[0]).attr('y',a[1]).attr('width',b[0]-a[0]).attr('height',b[1]-a[1]).attr('preserveAspectRatio','none'));
+  g().append('path').attr('class','veil').attr('d',`M${-W},${-H}h${W*3}v${H*3}h${-W*3}Z`+rings(arm.rings));
+  D.countries.filter(c=>c.id!=='ARM').forEach(c=>base.append('path').attr('class','nbl').attr('d',rings(c.rings)));
+  const wat=g();
+  D.rivers.forEach(r=>wat.append('path').attr('class','river').attr('stroke-width',r.w).attr('d',pathOf(r.c)));
+  D.lakes.forEach(l=>wat.append('path').attr('class','lake').attr('d',rings(l.rings)));
+  const pv=g();D.provinces.forEach(p=>pv.append('path').attr('class','prov').attr('d',rings(p.rings)));
+  const bd=g();bd.append('path').attr('class','armh').attr('d',rings(arm.rings));bd.append('path').attr('class','arm').attr('d',rings(arm.rings));
+  const sol=g(),s0=proj([44.5,40.2]),s1=proj([44.54,40.24]),cs=Math.abs(s1[0]-s0[0]),mx=d3.max(D.solar,c=>c[2]);
+  D.solar.forEach(c=>{const p=proj([c[0],c[1]]);sol.append('rect').attr('class','sol').attr('x',p[0]-cs/2).attr('y',p[1]-cs/2).attr('width',cs).attr('height',cs).attr('opacity',.12+.5*Math.sqrt(c[2]/mx))});
+  const net=g();
+  [35,110,220,500].forEach(kv=>D.lines.filter(l=>l.kv===kv).forEach(l=>net.append('path').attr('class','l'+kv).attr('d',pathOf(l.c))));
+  D.gas.forEach(p=>net.append('path').attr('class','pipe').attr('d',pathOf(p.c)));
+  const hit=g();
+  D.lines.forEach(l=>hit.append('path').attr('class','hit l'+l.kv).attr('d',pathOf(l.c)).datum({l}));
+  D.gas.forEach(p=>hit.append('path').attr('class','hit pipe').attr('d',pathOf(p.c)).datum({p}));
+  hit.selectAll('path').attr('style','stroke:transparent;stroke-dasharray:none').on('pointermove',(e,d)=>{
+    if(d.p)return showTip(e,`${t('gasl')}${d.p.loc==='underground'?', '+t('under'):''}${d.p.op?' · '+esc(d.p.op):''}`);
+    const l=d.l,kv=l.raw?l.raw.split(';').map(v=>Math.round(v/1000)).filter(Boolean).join('/'):l.kv;
+    showTip(e,`${t('line')} ${esc(kv)} ${t('kv')}${l.n?' · '+esc(l.n):''}${l.op?' · '+esc(l.op):''}`)}).on('pointerleave',hideTip);
+  const casc=g();
+  D.casc.forEach(ids=>{const pts=ids.map(id=>D.plants.find(p=>p.id===id)).filter(Boolean).map(p=>[p.x,p.y]);casc.append('path').attr('class','casc').attr('d',pathOf(pts))});
+  const subs=g();
+  subs.selectAll('rect').data(D.subs).join('rect').attr('class','sub').on('pointermove',(e,d)=>showTip(e,`${t('subst')}${d.name?' «'+esc(d.name)+'»':''}${d.kv?' · '+d.kv+' '+t('kv'):''}${d.op?' · '+esc(d.op):''}`)).on('pointerleave',hideTip);
+  const pk=g();
+  D.peaks.forEach(p=>{const q=proj([p[3],p[4]]);pk.append('path').attr('class','peak').datum({q}).attr('d','')});
+  const pl=g();
+  pl.selectAll('circle').data([...D.plants].sort((a,b)=>(b.mw||0)-(a.mw||0))).join('circle').attr('class',p=>'pl p-'+p.s)
+    .attr('cx',p=>proj([p.x,p.y])[0]).attr('cy',p=>proj([p.x,p.y])[1])
+    .on('pointermove',(e,p)=>showTip(e,`<b>${esc(nm(p)||t('noname'))}</b><br>${t('src')[p.s]}${p.mw?' · '+fmt(p.mw):''}`)).on('pointerleave',hideTip)
+    .on('click',(e,p)=>{e.stopPropagation();select(p,false)});
+  const lab=g();
+  const add=(cls,x,y,d,txt)=>{const q=proj([x,y]);lab.append('text').attr('class',cls+' lbl').attr('x',q[0]).attr('y',q[1]).datum(d).text(txt)};
+  D.ctry.forEach(c=>add('ctry',c[2],c[3],{pri:1,fs:13,anchor:1},L==='hy'?c[0]:c[1]));
+  D.provinces.filter(p=>p.lp).forEach(p=>add('provl',p.lp[0],p.lp[1],{pri:5,fs:13,anchor:1},p[L]));
+  D.lakes.filter(l=>l.big).forEach(l=>{const pts=l.rings.flat();add('water',d3.mean(pts,p=>p[0]),d3.mean(pts,p=>p[1]),{pri:2,fs:13,anchor:1},L==='hy'?'Սևանա լիճ':'оз. Севан')});
+  D.peaks.forEach(p=>add('town',p[3],p[4],{pri:3,fs:13,peak:1},`${L==='hy'?p[0]:p[1]} ${p[2]} ${t('m')}`));
+  D.towns.forEach(tw=>add('town'+(tw[4]?' big':''),tw[2],tw[3],{pri:tw[4]?2:6,fs:tw[4]?14:13,town:1},L==='hy'?tw[0]:tw[1]));
+  D.plants.filter(p=>nm(p)&&p.mw>=1).forEach(p=>add('plab',p.x,p.y,{pri:p.mw>=150?2:p.mw>=40?4:7,fs:13,p,s:p.s},nm(p).replace(/ \(.*\)/,'')));
+  zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[-W*.3,-H*.3],[W*1.3,H*1.3]]).on('zoom',e=>{root.attr('transform',e.transform);k=e.transform.k;rescale()});
+  svg.call(zoom).on('click',()=>{if(sel)select(null)});
+  k=1;rescale();applyOff();
+}
+function rescale(){
+  const sk=Math.sqrt(k);
+  root.selectAll('circle.pl').attr('r',p=>r0(p)/sk).attr('stroke-width',p=>(p===sel?3:1.3)/k).classed('on',p=>p===sel);
+  const ss=Math.max(2.6,5/sk);
+  root.selectAll('rect.sub').each(function(d){const p=proj([d.x,d.y]),s=(d.kv>=220?ss*1.5:ss)*Math.min(k,2.2)/k;this.setAttribute('x',p[0]-s/2);this.setAttribute('y',p[1]-s/2);this.setAttribute('width',s);this.setAttribute('height',s);this.setAttribute('stroke-width',1/k)});
+  root.selectAll('path.peak').attr('d',d=>{const s=7/k;return `M${d.q[0]},${d.q[1]-s}l${s*.9},${s*1.5}h${-s*1.8}Z`});
+  root.selectAll('text.lbl').attr('font-size',d=>d.fs/k).attr('stroke-width',3.6/k)
+    .attr('text-anchor',d=>d.anchor?'middle':'start')
+    .attr('dx',d=>d.p?r0(d.p)/sk+4/k:d.peak?9/k:0).attr('dy',d=>d.p?4.5/k:d.peak?4.5/k:d.town?-6/k:4/k);
+  updScale();cancelAnimationFrame(raf);raf=requestAnimationFrame(placeLabels);
+}
+function placeLabels(){
+  if(!root)return;
+  const placed=[],tr=d3.zoomTransform(svg.node()),W=wrap.clientWidth,H=wrap.clientHeight;
+  const minPri=k>=5?9:k>=2.5?7:k>=1.5?5:3;
+  root.selectAll('circle.pl').each(function(p){if(off.has(p.s)||k<2)return;const c=[tr.applyX(+this.getAttribute('cx')),tr.applyY(+this.getAttribute('cy'))],r=r0(p)*Math.sqrt(k);placed.push([c[0]-r,c[1]-r,c[0]+r,c[1]+r])});
+  const nodes=root.selectAll('text.lbl').nodes().sort((a,b)=>(a.__data__.p===sel?-1:0)-(b.__data__.p===sel?-1:0)||a.__data__.pri-b.__data__.pri);
+  nodes.forEach(n=>{
+    const d=n.__data__;
+    if((d.s&&off.has(d.s))||(d.pri>minPri&&!(sel&&d.p===sel))){n.style.display='none';return}
+    n.style.display='';
+    const b=n.getBBox(),x0=tr.applyX(b.x),y0=tr.applyY(b.y),bx=[x0-2,y0-1,x0+b.width*k+2,y0+b.height*k+1];
+    if(bx[0]<0||bx[2]>W||bx[1]<0||bx[3]>H||placed.some(q=>!(bx[2]<q[0]||bx[0]>q[2]||bx[3]<q[1]||bx[1]>q[3]))){n.style.display='none';return}
+    placed.push(bx);
+  });
+}
+function updScale(){
+  const W=wrap.clientWidth,H=wrap.clientHeight,tr=d3.zoomTransform(svg.node());
+  const a=proj.invert([tr.invertX(W/2),tr.invertY(H/2)]),b=proj.invert([tr.invertX(W/2+100),tr.invertY(H/2)]);
+  const km=d3.geoDistance(a,b)*6371,nice=[1,2,5,10,20,25,50,100].find(v=>v/km*100>=60)||100;
+  document.getElementById('scale').innerHTML=`${nice} ${t('km')}<i style="width:${Math.round(nice/km*100)}px"></i>`;
+}
+function showTip(e,html){const r=wrap.getBoundingClientRect();tip.innerHTML=html;tip.style.opacity=1;const x=e.clientX-r.left,y=e.clientY-r.top;tip.style.left=Math.max(8,Math.min(x+14,r.width-tip.offsetWidth-8))+'px';tip.style.top=(y>r.height-90?y-tip.offsetHeight-12:y+14)+'px'}
+function hideTip(){tip.style.opacity=0}
+function info(){
+  const box=document.getElementById('info'),p=sel;
+  if(!p){box.innerHTML=`<p class="m">${esc(t('hint'))}</p>`;return}
+  const d=p['d'+L],cs=p.c?t('casc_'+p.c):'';
+  box.innerHTML=`<p class="t">${esc(nm(p)||t('noname'))}${p.ap?' ≈':''}</p><p class="m"><span class="dot" style="background:var(--${p.s})"></span>${t('src')[p.s]} · ${p.mw?fmt(p.mw):t('nocap')}${p.yr?' · '+esc(t('since')(String(p.yr).slice(0,4))):''}</p>${cs?`<p>${esc(cs)}</p>`:''}${d?`<p>${esc(d)}</p>`:''}${p.op?`<p class="ap">${t('oper')}: ${esc(p.op)}</p>`:''}${p.ap?`<p class="ap">${t('approx')}</p>`:''}<p class="ap">${t('coord')(p.y.toFixed(4),p.x.toFixed(4))}</p>`;
+}
+function select(p,fly=true){
+  sel=p;info();rescale();
+  if(p&&fly){const W=wrap.clientWidth,H=wrap.clientHeight,q=proj([p.x,p.y]),kk=Math.max(k,5);svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(W/2-q[0]*kk,H/2-q[1]*kk).scale(kk))}
+}
+function list(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const items=D.plants.filter(p=>nm(p)&&(!q||[p.hy,p.ru,p.en,p.c&&t('casc_'+p.c)].some(s=>s&&s.toLowerCase().includes(q)))).sort((a,b)=>(b.mw||0)-(a.mw||0));
+  document.getElementById('list').innerHTML=items.length?items.map(p=>`<li><button data-id="${esc(p.id)}"><span class="dot" style="background:var(--${p.s});margin:0"></span><span>${esc(nm(p))}${p.ap?' ≈':''}</span><em>${p.mw?fmt(p.mw):'—'}</em></button></li>`).join(''):`<li class="empty">${esc(t('none'))}</li>`;
+}
+function setLang(l){
+  L=l;try{localStorage.setItem('am-lang',l)}catch(e){}
+  texts();if(!D)return;
+  header();layersUI();list();info();
+  const tr=d3.zoomTransform(svg.node());draw();svg.call(zoom.transform,tr);
+}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.l!==L)setLang(b.dataset.l)});
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=D.plants.find(x=>x.id===b.dataset.id);if(!p)return;if(off.has(p.s)){off.delete(p.s);const c=document.getElementById('ly-'+p.s);if(c)c.checked=true;applyOff()}select(p)});
+document.getElementById('q').addEventListener('input',list);
+const zb=f=>()=>svg.transition().duration(300).call(zoom.scaleBy,f);
+document.getElementById('zin').onclick=zb(1.6);document.getElementById('zout').onclick=zb(1/1.6);
+document.getElementById('zreset').onclick=()=>svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity);
+async function load(){
+  const res=await fetch('data.json');if(!res.ok)throw new Error(res.status);
+  const rd=res.body.getReader(),ch=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;statusEl.textContent=`${t('loading')} ${Math.round(got/1024)} ${t('kb')}`}
+  const buf=new Uint8Array(got);let o=0;ch.forEach(c=>{buf.set(c,o);o+=c.length});
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+texts();info();
+load().then(d=>{
+  D=d;statusEl.remove();header();layersUI();list();draw();
+  let lw=wrap.clientWidth,lh=wrap.clientHeight;
+  const ro=new ResizeObserver(()=>{if(wrap.clientWidth===lw&&wrap.clientHeight===lh)return;lw=wrap.clientWidth;lh=wrap.clientHeight;draw()});
+  ro.observe(wrap);
+}).catch(()=>{statusEl.textContent=t('fail')});
+}
+</script>
+</body>
+</html>
